@@ -1,0 +1,122 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const questions = [
+  {
+    question: "연애에서 내가 가장 중요하게 생각하는 것은?",
+    options: [
+      { text: "편안함과 안정감", type: "A" },
+      { text: "설렘과 즐거움", type: "B" },
+      { text: "서로의 성장", type: "C" },
+    ],
+  },
+  {
+    question: "연인이 힘들어할 때 나의 반응은?",
+    options: [
+      { text: "조용히 옆에서 지켜준다", type: "A" },
+      { text: "기분 전환을 시켜준다", type: "B" },
+      { text: "문제를 함께 해결하려 한다", type: "C" },
+    ],
+  },
+  {
+    question: "연애에서 가장 싫은 상황은?",
+    options: [
+      { text: "불안하고 흔들리는 관계", type: "A" },
+      { text: "지루하고 반복되는 일상", type: "B" },
+      { text: "대화가 통하지 않는 상황", type: "C" },
+    ],
+  },
+  {
+    question: "나의 애정 표현 방식은?",
+    options: [
+      { text: "행동으로 챙겨준다", type: "A" },
+      { text: "이벤트와 서프라이즈", type: "B" },
+      { text: "말과 공감으로 표현", type: "C" },
+    ],
+  },
+  {
+    question: "이상적인 연애의 모습은?",
+    options: [
+      { text: "오래 안정적으로 이어지는 관계", type: "A" },
+      { text: "매일 설레고 즐거운 연애", type: "B" },
+      { text: "서로 발전하며 깊어지는 관계", type: "C" },
+    ],
+  },
+];
+
+const results = {
+  A: {
+    title: "안정형 연애 스타일",
+    desc: "신뢰와 안정감을 최우선으로 생각하는 유형입니다. 상대에게 꾸준하고 헌신적인 모습을 보입니다.",
+    match: "활발하고 표현이 풍부한 열정형(B)과 좋은 균형을 이룹니다.",
+  },
+  B: {
+    title: "열정형 연애 스타일",
+    desc: "감정 표현이 풍부하고 설렘을 중요하게 여기는 유형입니다. 연애의 즐거움을 크게 느낍니다.",
+    match: "차분하고 안정적인 안정형(A)과 잘 어울립니다.",
+  },
+  C: {
+    title: "성장형 연애 스타일",
+    desc: "서로의 발전과 깊은 관계 형성을 중요하게 생각하는 유형입니다.",
+    match: "비슷한 가치관을 가진 성장형(C) 또는 안정형(A)과 잘 맞습니다.",
+  },
+};
+
+export default function LoveQuizApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+    setStep(step + 1);
+  };
+
+  const calculateResult = () => {
+    const count = { A: 0, B: 0, C: 0 };
+    answers.forEach((a) => count[a]++);
+    return Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+  };
+
+  if (step >= questions.length) {
+    const result = results[calculateResult()];
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Card className="w-[400px] text-center p-6">
+          <CardContent>
+            <h2 className="text-xl font-bold mb-4">{result.title}</h2>
+            <p className="mb-2">{result.desc}</p>
+            <p className="text-sm text-gray-500">{result.match}</p>
+            <Button className="mt-4" onClick={() => { setStep(0); setAnswers([]); }}>
+              다시하기
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const current = questions[step];
+
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <Card className="w-[400px] p-6">
+        <CardContent>
+          <h2 className="text-lg font-semibold mb-4">
+            {step + 1}. {current.question}
+          </h2>
+          <div className="flex flex-col gap-2">
+            {current.options.map((opt, idx) => (
+              <Button key={idx} onClick={() => handleAnswer(opt.type)}>
+                {opt.text}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
